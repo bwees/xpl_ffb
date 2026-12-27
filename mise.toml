@@ -1,0 +1,74 @@
+[tools]
+go = "1.27"
+node = "24"
+pnpm = "latest"
+
+[tasks.build]
+description = "Build the firmware"
+run = "pio run -e pico"
+
+[tasks.test]
+description = "Test the control code, the protocol, the host tool and the web page"
+depends = ["test:firmware", "test:host", "test:web"]
+
+[tasks."test:firmware"]
+run = "pio test -e native"
+
+[tasks."test:host"]
+dir = "host"
+run = "go test ./..."
+
+[tasks."install:web"]
+dir = "web"
+run = "pnpm install"
+
+[tasks."test:web"]
+dir = "web"
+depends = ["install:web"]
+run = "pnpm test"
+
+[tasks.web]
+description = "Run the web page"
+dir = "web"
+depends = ["install:web"]
+run = "pnpm dev"
+
+[tasks.flash]
+description = "Copy the firmware to a Pico in BOOTSEL mode"
+depends = ["build"]
+run = "cp .pio/build/pico/firmware.uf2 /Volumes/RPI-RP2/"
+
+[tasks.ffbctl]
+description = "Run the host tool"
+dir = "host"
+run = "go run ./cmd/ffbctl"
+
+[tasks."build:page"]
+description = "Build the web page for the X-Plane plugin"
+dir = "web"
+depends = ["install:web"]
+run = [
+  "pnpm build --mode plugin",
+  "rsync -a --delete --exclude .gitignore build/ ../host/internal/server/dist/",
+]
+
+[tasks.plugin]
+description = "Build the X-Plane plugin for macOS"
+dir = "host"
+depends = ["build:page"]
+env = { CGO_ENABLED = "1" }
+run = [
+  "GOARCH=arm64 go build -buildmode=c-shared -trimpath -o ../plugin/arm64.xpl ./cmd/xplane",
+  "GOARCH=amd64 go build -buildmode=c-shared -trimpath -o ../plugin/amd64.xpl ./cmd/xplane",
+  "mkdir -p ../plugin/xpl_ffb/64",
+  "lipo -create -output ../plugin/xpl_ffb/64/mac.xpl ../plugin/arm64.xpl ../plugin/amd64.xpl",
+]
+
+[tasks.fly]
+description = "Run the plugin with a scripted flight. It moves the stick."
+dir = "plugin"
+depends = ["plugin"]
+run = [
+  "cc -I../host/cmd/xplane/sdk -DAPL=1 -DIBM=0 -DLIN=0 -DXPLM200 -DXPLM210 -DXPLM300 -DXPLM301 -Wl,-export_dynamic -o testhost ../host/cmd/xplane/testhost/main.c",
+  "./testhost xpl_ffb/64/mac.xpl",
+]
