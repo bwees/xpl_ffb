@@ -21,6 +21,9 @@ inline constexpr int32_t kNominalHalfTravel = fromDegrees(kNominalStickHalfTrave
 inline constexpr int32_t kSupplyMillivolts = 12000;
 inline constexpr int32_t kAbsoluteMaxMillivolts = 4500;
 
+// STEPPERONLINE 23HS22-2804S: 2.6 mH and 0.9 ohm.
+inline constexpr double kCoilTimeConstantSeconds = 2.6e-3 / 0.9;
+
 enum class AxisId : uint8_t { Pitch, Roll };
 inline constexpr size_t kAxisCount = 2;
 

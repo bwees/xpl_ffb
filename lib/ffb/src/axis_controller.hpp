@@ -49,11 +49,13 @@ class AxisController {
   CoilVoltages driveVector(const VoltageVector& vector, int32_t backEmfMillivolts = 0) const;
 
  private:
-  static CoilVoltages coilVoltages(const VoltageVector& vector);
+  static CoilVoltages coilVoltages(const VoltageVector& vector, int32_t limitMillivolts = kAbsoluteMaxMillivolts);
+  int32_t speedMillivolts(bool drivesMotion) const;
   int32_t deadTimeError(int32_t millivolts) const;
 
   AxisCalibration calibration_;
   AngleObserver observer_;
+  RotorObserver rotor_;
   EffectModel effect_;
 
   bool tracking_ = false;

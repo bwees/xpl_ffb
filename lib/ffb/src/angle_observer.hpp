@@ -7,7 +7,8 @@
 namespace ffb {
 
 // Second-order tracking filter. It has no steady lag at constant speed.
-class AngleObserver {
+template <int kBandwidthHz>
+class TrackingFilter {
  public:
   void reset(Angle measured) {
     angle_ = measured;
@@ -38,7 +39,7 @@ class AngleObserver {
  private:
   // A higher value is too large for 32 bits.
   static constexpr double kMaxDegreesPerSecond = 6000;
-  static constexpr double kBandwidthRadiansPerTick = 2.0 * 3.14159265358979 * 100.0 / kLoopHz;
+  static constexpr double kBandwidthRadiansPerTick = 2.0 * 3.14159265358979 * kBandwidthHz / kLoopHz;
   static constexpr Q16 kProportional = toQ16(2.0 * kBandwidthRadiansPerTick);
   static constexpr Q16 kIntegral = toQ16(kBandwidthRadiansPerTick * kBandwidthRadiansPerTick);
 
@@ -48,5 +49,8 @@ class AngleObserver {
   Angle angle_ = 0;
   int32_t velocity_ = 0;
 };
+
+using AngleObserver = TrackingFilter<100>;
+using RotorObserver = TrackingFilter<400>;
 
 }  // namespace ffb

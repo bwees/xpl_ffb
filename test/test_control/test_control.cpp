@@ -30,6 +30,42 @@ double electricalErrorDegrees(const AxisCalibration& calibration, SimulatedAxis 
   return total / kSamples;
 }
 
+struct Slip {
+  double weakestTorque = INFINITY;
+  double fastestTurnsPerSecond = 0;
+};
+
+// A hand with a springy grip pushes the stick away from the centre with more force than the motor has.
+Slip pushTheStickAway(double secondsToFullPush, double fullPush = 2, double inertia = 3e-4) {
+  constexpr double kHandInertia = 1.2e-3;
+  constexpr double kGripStiffness = 8;
+  constexpr double kGripDamping = 0.02;
+  Settings settings;
+  settings.set(SettingId::TorqueLimitMillivolts, 3000);
+  settings.set(SettingId::BackEmfMillivoltsPerTurnPerSecond, 1500);
+  SimulatedMachine machine({true, false}, settings);
+  REQUIRE(machine.calibrateAndStart());
+  machine.run(3);
+  SimulatedAxis& axis = machine.axes[0];
+  axis.inertia = inertia;
+  double hand = axis.angle;
+  double handSpeed = 0;
+  Slip slip;
+  for (int i = 0; axis.angle < 1; ++i) {
+    REQUIRE(i < 2 * kLoopHz);
+    const double push = fullPush * std::min(i / (secondsToFullPush * kLoopHz), 1.0);
+    axis.externalTorque = kGripStiffness * (hand - axis.angle) + kGripDamping * (handSpeed - axis.speed);
+    handSpeed += (push - axis.externalTorque) / kHandInertia / kLoopHz;
+    hand += handSpeed / kLoopHz;
+    machine.tick();
+    if (machine.torqueOf(0) < -0.99) {
+      slip.weakestTorque = std::min(slip.weakestTorque, -axis.motorTorque);
+      slip.fastestTurnsPerSecond = std::max(slip.fastestTurnsPerSecond, axis.speed / (2 * M_PI));
+    }
+  }
+  return slip;
+}
+
 }  // namespace
 
 TEST_CASE("calibration finds travel, centre and electrical angle for each wiring and encoder direction") {
@@ -162,7 +198,8 @@ TEST_CASE("the back-EMF compensation keeps the force when the hand moves the sti
   constexpr double kHeavy = 100;
   constexpr double kSpeedStep = 0.02;
   Settings settings;
-  settings.set(SettingId::BackEmfMillivoltsPerTurnPerSecond, 2600);
+  const double backEmf = 1000 * 2 * M_PI * SimulatedAxis::kTorqueConstant;
+  settings.set(SettingId::BackEmfMillivoltsPerTurnPerSecond, static_cast<int32_t>(0.9 * backEmf));
   SimulatedMachine machine({true, false}, settings);
   REQUIRE(machine.calibrateAndStart());
   machine.run(2.5);
@@ -193,6 +230,76 @@ TEST_CASE("the back-EMF compensation keeps the force when the hand moves the sti
   }
   const double amperes = kPull * settings.get(SettingId::TorqueLimitMillivolts) / 1000.0 / SimulatedAxis::kResistance;
   CHECK(-total / samples > 0.8 * amperes * SimulatedAxis::kTorqueConstant);
+}
+
+TEST_CASE("the motor keeps its torque when a fast push is stronger than the motor") {
+  const double stalled = 3.0 / SimulatedAxis::kResistance * SimulatedAxis::kTorqueConstant;
+  CHECK(pushTheStickAway(0.2).weakestTorque > 0.8 * stalled);
+}
+
+TEST_CASE("a very hard push does not reverse the motor torque") {
+  CHECK(pushTheStickAway(0.1, 6, 1e-4).weakestTorque > 0);
+}
+
+TEST_CASE("the stick yields slowly when a slow push is stronger than the motor") {
+  CHECK(pushTheStickAway(1).fastestTurnsPerSecond < 0.4);
+}
+
+TEST_CASE("a released stick with a stiff spring stays slow and does not go to the other end stop") {
+  constexpr double kRadiansPerFullScale = 55 * M_PI / 180;
+  constexpr double kFastestDegreesPerSecondAtStick = 450;
+  Settings settings;
+  settings.set(SettingId::TorqueLimitMillivolts, 3000);
+  settings.set(SettingId::BackEmfMillivoltsPerTurnPerSecond, 1500);
+  SimulatedMachine machine({true, false}, settings);
+  REQUIRE(machine.calibrateAndStart());
+  SimulatedAxis& axis = machine.axes[0];
+  axis.inertia = 5e-4;
+  const EffectSet stiff{spring(1.9, 0, 0), spring(1)};
+  for (int i = 0; i < 3 * kLoopHz; ++i) {
+    axis.externalTorque = 20 * (-0.95 * kRadiansPerFullScale - axis.angle) - 0.1 * axis.speed;
+    if (i % 200 == 0) {
+      machine.control.handle(stiff);
+    }
+    machine.tick();
+  }
+  axis.externalTorque = 0;
+  double fastest = 0;
+  double farthest = 0;
+  for (int i = 0; i < kLoopHz / 4; ++i) {
+    machine.tick();
+    fastest = std::max(fastest, axis.speed);
+    farthest = std::max(farthest, machine.positionOf(0));
+  }
+  CHECK(fastest / kBeltRatio * 180 / M_PI < kFastestDegreesPerSecondAtStick);
+  CHECK(farthest < 1);
+}
+
+TEST_CASE("a free stick does not oscillate with high damping") {
+  Settings settings;
+  settings.set(SettingId::TorqueLimitMillivolts, 3000);
+  settings.set(SettingId::BackEmfMillivoltsPerTurnPerSecond, 1500);
+  SimulatedMachine machine({true, false}, settings);
+  REQUIRE(machine.calibrateAndStart());
+  machine.run(2.5);
+  SimulatedAxis& axis = machine.axes[0];
+  axis.inertia = 5e-4;
+  double lowest = INFINITY;
+  double highest = -INFINITY;
+  for (int i = 0; i < 3 * kLoopHz; ++i) {
+    if (i % 200 == 0) {
+      machine.control.handle(EffectSet{spring(2, 0, 0.267), spring(1)});
+    }
+    if (i == kLoopHz) {
+      axis.speed += 5;
+    }
+    machine.tick();
+    if (i > 2 * kLoopHz) {
+      lowest = std::min(lowest, axis.angle);
+      highest = std::max(highest, axis.angle);
+    }
+  }
+  CHECK((highest - lowest) * 180 / M_PI < 1);
 }
 
 TEST_CASE("the host centre moves the stick and the force changes smoothly") {
