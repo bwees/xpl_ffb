@@ -32,7 +32,7 @@ jobs:
         working-directory: host
         env:
           CGO_ENABLED: "1"
-        run: go build -buildmode=c-shared -trimpath -ldflags="-extldflags=-static" -o ../plugin/xpl_ffb/64/win.xpl ./cmd/xplane
+        run: go build -buildmode=c-shared -trimpath -o ../plugin/xpl_ffb/64/win.xpl ./cmd/xplane
       - name: Examine the plugin
         working-directory: plugin/xpl_ffb/64
         run: |

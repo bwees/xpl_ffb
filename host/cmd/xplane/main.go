@@ -7,7 +7,7 @@ package main
 #cgo linux CFLAGS: -DAPL=0 -DIBM=0 -DLIN=1
 #cgo windows CFLAGS: -DAPL=0 -DIBM=1 -DLIN=0
 #cgo darwin LDFLAGS: -Wl,-undefined,dynamic_lookup
-#cgo windows LDFLAGS: -L${SRCDIR}/sdk -l:XPLM_64.lib
+#cgo windows LDFLAGS: -L${SRCDIR}/sdk -lXPLM_64
 #include <stdlib.h>
 #include <string.h>
 #include "XPLMMenus.h"
