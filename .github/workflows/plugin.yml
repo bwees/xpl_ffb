@@ -1,0 +1,52 @@
+name: X-Plane plugin
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - name: Build the web page
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build --mode plugin
+          cp -r build/. ../host/internal/server/dist/
+      - name: Test the host code
+        working-directory: host
+        run: go test ./...
+      - name: Build the plugin
+        working-directory: host
+        env:
+          CGO_ENABLED: "1"
+        run: go build -buildmode=c-shared -trimpath -ldflags="-extldflags=-static" -o ../plugin/xpl_ffb/64/win.xpl ./cmd/xplane
+      - name: Examine the plugin
+        working-directory: plugin/xpl_ffb/64
+        run: |
+          rm win.h
+          objdump -p win.xpl > ../../symbols.txt
+          grep "DLL Name" ../../symbols.txt
+          grep -q "DLL Name: XPLM_64.dll" ../../symbols.txt
+          for name in XPluginStart XPluginStop XPluginEnable XPluginDisable XPluginReceiveMessage; do
+            grep -qw "$name" ../../symbols.txt
+          done
+          if grep -E "DLL Name: lib(gcc|winpthread)" ../../symbols.txt; then exit 1; fi
+          rm ../../symbols.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xpl_ffb-windows
+          path: plugin
+          if-no-files-found: error
