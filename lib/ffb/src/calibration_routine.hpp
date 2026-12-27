@@ -18,6 +18,7 @@ enum class CalibrationStatus : uint8_t { Running, Done, NoMotion, NoEndStop, Inc
 // Turns a voltage vector slowly from a held position, so that the rotor follows it as a stepper motor.
 // It finds both end stops and records the electrical angle at each encoder angle in both directions.
 // The mean of the two directions removes the error from friction.
+// It does not remove the error from a constant load, such as a hand on the stick.
 class CalibrationRoutine {
  public:
   CalibrationRoutine(Angle encoder, const VoltageVector& held)

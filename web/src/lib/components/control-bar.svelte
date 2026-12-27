@@ -53,8 +53,8 @@
 					<AlertDialog.Header>
 						<AlertDialog.Title>Calibrate?</AlertDialog.Title>
 						<AlertDialog.Description>
-							The stick moves to its end stops. Hold it near the centre, and keep the motor supply
-							switch in reach.
+							The stick moves to its end stops. Do not touch it. Keep the motor supply switch in
+							reach.
 						</AlertDialog.Description>
 					</AlertDialog.Header>
 					<AlertDialog.Footer>

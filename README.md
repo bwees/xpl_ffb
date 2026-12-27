@@ -70,8 +70,8 @@ Each change on the page operates immediately. The plugin saves it in `Output/pre
 4. Make sure that `late` stays at 0 and that `tick` is less than 100 µs.
 5. Run `ffbctl buttons`, and press each button when its name shows.
 6. Set a low voltage: `ffbctl set torque-limit-mv 1000` and `ffbctl set calibration-mv 1500`. The current is the voltage divided by the coil resistance.
-7. Hold the stick near the centre. Keep the motor supply switch in reach. Set the motor supply to on.
-8. Run `ffbctl calibrate`. The stick moves to its end stops. Ctrl-C stops the motors.
+7. Put the stick near the centre. Keep the motor supply switch in reach. Set the motor supply to on.
+8. Run `ffbctl calibrate`, and do not touch the stick. A load on the stick makes the calibration wrong. The stick moves to its end stops. Ctrl-C stops the motors.
 9. Increase `torque-limit-mv` in small steps. Then push **Auto tune** on the web page to set `dead-time-ns`, `back-emf-mv-per-rps` and the ripple correction. **Approve** saves them.
 10. Run `ffbctl save`.
 
