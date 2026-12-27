@@ -1,0 +1,7 @@
+{
+  "name": "ffb",
+  "version": "1.0.0",
+  "description": "Hardware-free force feedback control, calibration, safety and protocol",
+  "frameworks": "*",
+  "platforms": "*"
+}
