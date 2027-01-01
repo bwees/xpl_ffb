@@ -9,6 +9,7 @@ import (
 type AxisTuning struct {
 	SpringParked float64 `json:"springParked"`
 	SpringCruise float64 `json:"springCruise"`
+	CentreForce  float64 `json:"centreForce"`
 	Damping      float64 `json:"damping"`
 	Friction     float64 `json:"friction"`
 	Trim         float64 `json:"trim"`
@@ -48,6 +49,7 @@ func (a AxisTuning) validate(axis string) error {
 	return errors.Join(
 		within(axis+".springParked", a.SpringParked, 0, 200),
 		within(axis+".springCruise", a.SpringCruise, 0, 400),
+		within(axis+".centreForce", a.CentreForce, 0, 30),
 		within(axis+".damping", a.Damping, 0, 50),
 		within(axis+".friction", a.Friction, 0, 50),
 		within(axis+".trim", a.Trim, 0, 100),

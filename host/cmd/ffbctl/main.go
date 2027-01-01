@@ -151,6 +151,7 @@ func runEffect(ctx context.Context, s *stick.Stick, args []string) error {
 	stiffness := flags.Float64("stiffness", 1, "torque at full travel, 0 to 6.5")
 	centre := flags.Float64("centre", 0, "trim centre, -1 to 1")
 	damping := flags.Float64("damping", 0.05, "torque at one full scale each second, 0 to 6.5")
+	centreForce := flags.Float64("centre-force", 0, "torque near the centre, 0 to 1")
 	friction := flags.Float64("friction", 0, "0 to 1")
 	constant := flags.Float64("constant", 0, "constant torque, -1 to 1")
 	shake := flags.Float64("shake", 0, "shake torque, 0 to 1")
@@ -161,6 +162,7 @@ func runEffect(ctx context.Context, s *stick.Stick, args []string) error {
 	effect := protocol.AxisEffect{
 		Stiffness: protocol.Unsigned(*stiffness), Centre: protocol.Signed(*centre), Damping: protocol.Unsigned(*damping), Friction: protocol.Unsigned(*friction),
 		ConstantTorque: protocol.Signed(*constant), ShakeAmplitude: protocol.Unsigned(*shake), ShakeDecihertz: uint16(*hertz * 10),
+		CentreForce: protocol.Unsigned(*centreForce),
 	}
 	var effects protocol.Effects
 	switch *axis {

@@ -16,6 +16,15 @@ func TestSpringIncreasesWithTheSquareOfTheAirspeed(t *testing.T) {
 	}
 }
 
+func TestCentreForceStartsWithTheAirspeed(t *testing.T) {
+	tuning := Tuning{CruiseKnots: 100, Roll: AxisTuning{CentreForce: 8}}
+	for knots, want := range map[float64]uint16{0: 0, 17.5: 200, 35: 800, 100: 800} {
+		if got := tuning.Effects(Data{IndicatedKnots: knots})[protocol.Roll].CentreForce; got != want {
+			t.Errorf("centre force at %g kt: %d, want %d", knots, got, want)
+		}
+	}
+}
+
 func TestTrimMovesTheStickAndNotTheControlInput(t *testing.T) {
 	tuning := Tuning{CruiseKnots: 100, Pitch: AxisTuning{Trim: 40}}
 	data := Data{ElevatorTrim: 0.5, NormalG: 1}

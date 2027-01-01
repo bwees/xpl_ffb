@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	Version   = 1
+	Version   = 2
 	FrameSize = 64
 	One       = 10000
 	AxisCount = 2
@@ -108,6 +108,7 @@ type AxisEffect struct {
 	ConstantTorque int16
 	ShakeAmplitude uint16
 	ShakeDecihertz uint16
+	CentreForce    uint16
 }
 
 type Effects [AxisCount]AxisEffect

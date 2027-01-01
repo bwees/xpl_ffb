@@ -8,6 +8,7 @@ const POLL_MS = 200;
 const axisTuningSchema = z.object({
 	springParked: z.number(),
 	springCruise: z.number(),
+	centreForce: z.number(),
 	damping: z.number(),
 	friction: z.number(),
 	trim: z.number()

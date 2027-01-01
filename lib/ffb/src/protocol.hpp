@@ -11,7 +11,7 @@
 // The wire format of docs/protocol.md. Each value is little-endian, as on both the RP2040 and the host.
 namespace ffb::protocol {
 
-inline constexpr uint8_t kVersion = 1;
+inline constexpr uint8_t kVersion = 2;
 inline constexpr size_t kFrameSize = 64;
 inline constexpr uint16_t kUsagePage = 0xFF00;
 inline constexpr uint8_t kUsage = 0x01;
@@ -60,6 +60,7 @@ struct AxisEffectPayload {
   int16_t constantTorque;
   uint16_t shakeAmplitude;
   uint16_t shakeDecihertz;
+  uint16_t centreForce;
 };
 
 struct SetEffectsPayload {

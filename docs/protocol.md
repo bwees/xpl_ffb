@@ -1,4 +1,4 @@
-# Control protocol, version 1
+# Control protocol, version 2
 
 The control interface is a HID interface with usage page `0xFF00` and usage `0x01`. The USB ID is `1209:0001`, a test ID for private use.
 
@@ -10,7 +10,7 @@ The control interface is a HID interface with usage page `0xFF00` and usage `0x0
 
 | Byte | Type | Value |
 |---|---|---|
-| 0 | u8 | Protocol version, `1` |
+| 0 | u8 | Protocol version, `2` |
 | 1 | u8 | Message type |
 | 2 | u8 | Sequence. A reply has the sequence of its request. |
 | 3 | u8 | 0 |
@@ -22,7 +22,7 @@ The payload starts at byte 4.
 | Quantity | Value 10000 is |
 |---|---|
 | Position, centre | Full joystick scale, about 20 degrees at the stick. The end stop is at about 12500. |
-| Torque, friction, shake | The torque limit |
+| Torque, centre force, friction, shake | The torque limit |
 | Stiffness | The torque limit at full scale from the centre |
 | Damping | The torque limit at a speed of one full scale each second |
 
@@ -34,7 +34,7 @@ The sum of all effects cannot exceed the torque limit. A soft stop starts at ful
 
 Send this 20 to 100 times each second. If the stick gets none for 0.5 s, it changes slowly to the default spring. The stick replies only if there is an error.
 
-The payload has the pitch effect and then the roll effect. Each effect has 14 bytes:
+The payload has the pitch effect and then the roll effect. Each effect has 16 bytes:
 
 | Offset | Type | Field |
 |---|---|---|
@@ -45,6 +45,7 @@ The payload has the pitch effect and then the roll effect. Each effect has 14 by
 | 8 | i16 | Constant torque |
 | 10 | u16 | Shake amplitude |
 | 12 | u16 | Shake frequency, in 0.1 Hz |
+| 14 | u16 | Centre force. It pushes the stick to the centre and is full at 2% from it. |
 
 The stick makes each change smooth, with a time constant of about 50 ms.
 

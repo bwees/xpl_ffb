@@ -85,6 +85,7 @@ TEST_CASE_FIXTURE(Fixture, "effects reach the control loop in control units") {
   CHECK(effects[0].constantTorque == toQ16(-0.4));
   CHECK(effects[0].shakeAmplitude == toQ16(0.08));
   CHECK(effects[0].shakeStep == shakeStepFromDecihertz(125));
+  CHECK(effects[0].centreForce == toQ16(0.06));
   CHECK(effects[1].centre == kOne);
   CHECK(service.effectsSequence() == 7);
 }

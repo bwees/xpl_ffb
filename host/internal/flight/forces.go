@@ -15,6 +15,7 @@ const (
 	rumbleMaximumHertz  = 25
 	rumbleHertzPerMetre = 0.5
 	fullRumbleSpeed     = 25
+	fullCentreForce     = 0.35
 )
 
 // Data has the signs of X-Plane: a positive value is nose up or right.
@@ -49,13 +50,15 @@ func (t Tuning) Effects(data Data) protocol.Effects {
 	shake, hertz := t.shake(data)
 	for axis := range effects {
 		tuning := t.axis(axis)
+		partOfCruise := data.IndicatedKnots / t.CruiseKnots
 		effects[axis] = protocol.AxisEffect{
-			Stiffness:      protocol.Unsigned(tuning.spring(data.IndicatedKnots / t.CruiseKnots)),
+			Stiffness:      protocol.Unsigned(tuning.spring(partOfCruise)),
 			Centre:         protocol.Signed(t.centre(axis, data)),
 			Damping:        protocol.Unsigned(tuning.Damping * percent),
 			Friction:       protocol.Unsigned(tuning.Friction * percent),
 			ShakeAmplitude: protocol.Unsigned(shake),
 			ShakeDecihertz: uint16(hertz * 10),
+			CentreForce:    protocol.Unsigned(tuning.centreForce(partOfCruise)),
 		}
 	}
 	effects[protocol.Pitch].ConstantTorque = protocol.Signed(t.ForcePerG * percent * (1 - data.NormalG))
@@ -65,6 +68,12 @@ func (t Tuning) Effects(data Data) protocol.Effects {
 // The force on a control surface increases with the square of the airspeed.
 func (a AxisTuning) spring(partOfCruise float64) float64 {
 	return (a.SpringParked + (a.SpringCruise-a.SpringParked)*partOfCruise*partOfCruise) * percent
+}
+
+// Without airspeed there is no force on a control surface, and the stick stays where it is.
+func (a AxisTuning) centreForce(partOfCruise float64) float64 {
+	part := partOfCruise / fullCentreForce
+	return a.CentreForce * percent * min(part*part, 1)
 }
 
 func (t Tuning) centre(axis int, data Data) float64 {

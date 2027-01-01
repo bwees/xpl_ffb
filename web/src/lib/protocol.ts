@@ -1,10 +1,10 @@
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 export const FRAME_SIZE = 64;
 export const ONE = 10000;
 export const AXES = ['Pitch', 'Roll'] as const;
 
 const HEADER_SIZE = 4;
-const EFFECT_SIZE = 14;
+const EFFECT_SIZE = 16;
 const AXIS_STATES = 4;
 const AXIS_STATE_SIZE = 12;
 const ELECTRICAL_ANGLES = 36;
@@ -83,6 +83,7 @@ export type AxisEffect = {
 	constantTorque: number;
 	shakeAmplitude: number;
 	shakeDecihertz: number;
+	centreForce: number;
 };
 
 export enum RipplePart {
@@ -119,6 +120,7 @@ export function encodeSetEffects(sequence: number, effects: AxisEffect[]) {
 			payload.setInt16(offset + 8, effect.constantTorque, true);
 			payload.setUint16(offset + 10, effect.shakeAmplitude, true);
 			payload.setUint16(offset + 12, effect.shakeDecihertz, true);
+			payload.setUint16(offset + 14, effect.centreForce, true);
 		});
 	});
 }

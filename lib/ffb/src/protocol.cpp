@@ -23,6 +23,7 @@ AxisEffect toEffect(const AxisEffectPayload& payload) {
   effect.centre = fromWire(payload.centre);
   effect.damping = fromWire(payload.damping);
   effect.friction = fromWire(payload.friction);
+  effect.centreForce = fromWire(payload.centreForce);
   effect.constantTorque = fromWire(payload.constantTorque);
   effect.shakeAmplitude = fromWire(payload.shakeAmplitude);
   effect.shakeStep = shakeStepFromDecihertz(payload.shakeDecihertz);

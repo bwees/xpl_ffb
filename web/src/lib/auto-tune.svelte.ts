@@ -36,6 +36,7 @@ const TOTAL_SWEEPS =
 const NO_EFFECT: AxisEffect = {
 	stiffness: 0,
 	centre: 0,
+	centreForce: 0,
 	damping: 0,
 	friction: 0,
 	constantTorque: 0,

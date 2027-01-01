@@ -33,8 +33,8 @@ func TestRequestsHaveTheDocumentedBytes(t *testing.T) {
 		payload     any
 	}{
 		"set_effects": {TypeSetEffects, 7, Effects{
-			{20000, -2500, 1500, 300, -4000, 800, 125},
-			{65535, 10000, 0, 0, 32767, 0, 0},
+			{20000, -2500, 1500, 300, -4000, 800, 125, 600},
+			{65535, 10000, 0, 0, 32767, 0, 0, 0},
 		}},
 		"calibrate":   {TypeCommand, 8, Command{Calibrate}},
 		"get_setting": {TypeGetSetting, 9, SettingRequest{ID: 2}},

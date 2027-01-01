@@ -10,10 +10,11 @@
 namespace ffb {
 
 // Position 1.0 is full joystick scale, 20 degrees at the stick. Torque 1.0 is the torque limit.
-// Speed 1.0 is full scale in one second.
+// Speed 1.0 is full scale in one second. The centre force overcomes the friction of the bearings and the belt.
 struct AxisEffect {
   Q16 stiffness = 0;
   Q16 centre = 0;
+  Q16 centreForce = 0;
   Q16 damping = 0;
   Q16 friction = 0;
   Q16 constantTorque = 0;
@@ -43,6 +44,7 @@ class EffectModel {
 
   Blended stiffness_;
   Blended centre_;
+  Blended centreForce_;
   Blended damping_;
   Blended friction_;
   Blended constantTorque_;

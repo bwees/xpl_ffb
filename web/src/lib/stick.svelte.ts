@@ -47,6 +47,7 @@ const ENERGISED = [StickState.MotorCheck, StickState.Active, StickState.Calibrat
 export type EffectSliders = {
 	stiffness: number;
 	centre: number;
+	centreForce: number;
 	damping: number;
 	friction: number;
 	constantTorque: number;
@@ -57,6 +58,7 @@ export type EffectSliders = {
 const defaultSliders = (): EffectSliders => ({
 	stiffness: 100,
 	centre: 0,
+	centreForce: 0,
 	damping: 5,
 	friction: 0,
 	constantTorque: 0,
@@ -67,6 +69,7 @@ const defaultSliders = (): EffectSliders => ({
 const toEffect = (sliders: EffectSliders): AxisEffect => ({
 	stiffness: sliders.stiffness * PERCENT,
 	centre: sliders.centre * PERCENT,
+	centreForce: sliders.centreForce * PERCENT,
 	damping: sliders.damping * PERCENT,
 	friction: sliders.friction * PERCENT,
 	constantTorque: sliders.constantTorque * PERCENT,

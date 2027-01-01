@@ -9,6 +9,7 @@
 	const ROWS: Row[] = [
 		{ key: 'stiffness', label: 'Stiffness', min: 0, max: 200, unit: '%' },
 		{ key: 'centre', label: 'Centre', min: -100, max: 100, unit: '%' },
+		{ key: 'centreForce', label: 'Centre force', min: 0, max: 30, unit: '%' },
 		{ key: 'damping', label: 'Damping', min: 0, max: 50, unit: '%' },
 		{ key: 'friction', label: 'Friction', min: 0, max: 50, unit: '%' },
 		{ key: 'constantTorque', label: 'Constant', min: -100, max: 100, unit: '%' },

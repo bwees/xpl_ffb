@@ -46,7 +46,8 @@ test('requests have the documented bytes', () => {
 			friction: 300,
 			constantTorque: -4000,
 			shakeAmplitude: 800,
-			shakeDecihertz: 125
+			shakeDecihertz: 125,
+			centreForce: 600
 		},
 		{
 			stiffness: 65535,
@@ -55,7 +56,8 @@ test('requests have the documented bytes', () => {
 			friction: 0,
 			constantTorque: 32767,
 			shakeAmplitude: 0,
-			shakeDecihertz: 0
+			shakeDecihertz: 0,
+			centreForce: 0
 		}
 	];
 	const requests = {

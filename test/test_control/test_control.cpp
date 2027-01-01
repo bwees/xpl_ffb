@@ -315,6 +315,23 @@ TEST_CASE("a free stick does not oscillate with high damping") {
   CHECK((highest - lowest) * 180 / M_PI < 1);
 }
 
+TEST_CASE("the centre force returns a stick with much friction to the centre") {
+  Settings settings;
+  settings.set(SettingId::TorqueLimitMillivolts, kAbsoluteMaxMillivolts);
+  SimulatedMachine machine({true, false}, settings);
+  REQUIRE(machine.calibrateAndStart());
+  machine.axes[0].friction = 0.07;
+  AxisEffect effect = spring(0.3, 0, 0);
+  effect.centreForce = toQ16(0.1);
+  for (int i = 0; i < 40; ++i) {
+    machine.control.handle(EffectSet{effect, effect});
+    machine.axes[0].externalTorque = i < 20 ? 0.5 : 0;
+    machine.run(0.1);
+  }
+  CHECK(std::abs(machine.positionOf(0)) < 0.03);
+  CHECK(std::abs(machine.velocityOf(0)) < 0.02);
+}
+
 TEST_CASE("the friction effect resists a motion and does not act as high damping") {
   AxisEffect effect;
   effect.friction = toQ16(0.03);
