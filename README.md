@@ -15,7 +15,7 @@ The Pico is one USB device with two HID interfaces:
 | Motors | 2 bipolar steppers, 56 mm, 1.8 degrees for each step (50 pole pairs) |
 | Drivers | 4 BTS7960B modules, one for each coil, 12 V supply |
 | Encoders | 2 AS5048A on SPI, on the motor shafts |
-| Belt | HTD 5M, 16T to 44T |
+| Belt | HTD 5M, 16T to 88T |
 | Buttons | 2 PCBs with a CD74HC4067 multiplexer |
 
 The pins are in [src/pins.hpp](src/pins.hpp). The button map is in [button_map.hpp](lib/ffb/src/button_map.hpp).

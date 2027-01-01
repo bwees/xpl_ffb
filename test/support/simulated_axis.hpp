@@ -18,7 +18,7 @@ struct SimulatedAxis {
   double encoderOffset = 2.1;
   double encoderErrorDegrees = 0.8;
   double encoderErrorCyclesPerTurn = 1;
-  double halfTravel = 68.75 * M_PI / 180;
+  double halfTravel = ffb::kNominalStickHalfTravelDegrees * ffb::kBeltRatio * M_PI / 180;
   double inertia = 1.0e-3;
   double friction = 0.04;
   double detent = 0.04;

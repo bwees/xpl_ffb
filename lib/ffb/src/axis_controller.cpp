@@ -10,7 +10,7 @@ namespace {
 
 constexpr int32_t kMaxTicksWithoutSample = 5;
 constexpr int32_t kMaxInnovation = fromDegrees(10);
-constexpr int32_t kTravelMargin = fromDegrees(5);
+constexpr int32_t kTravelMargin = fromDegrees(1.8 * kBeltRatio);
 
 constexpr int kScaleBits = 32;
 constexpr int kVelocityFilterShift = 3;

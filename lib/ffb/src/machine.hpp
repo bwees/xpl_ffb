@@ -9,7 +9,7 @@ namespace ffb {
 
 inline constexpr int32_t kLoopHz = 10000;
 inline constexpr int32_t kPolePairs = 50;
-inline constexpr double kBeltRatio = 44.0 / 16.0;
+inline constexpr double kBeltRatio = 88.0 / 16.0;
 
 // CAD values. One axis alone stops at 25 degrees. The two gimbal arms do not touch in a square of 20 degrees.
 inline constexpr double kNominalStickHalfTravelDegrees = 25.0;

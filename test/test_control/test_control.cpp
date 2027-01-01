@@ -8,6 +8,8 @@ using namespace ffb;
 namespace {
 
 constexpr double kFrictionBand = 0.2;
+constexpr double kHalfTravelDegrees = kNominalStickHalfTravelDegrees * kBeltRatio;
+constexpr double kFullScaleDegrees = kFreeStickDegrees * kBeltRatio;
 
 AxisEffect spring(double stiffness, double centre = 0, double damping = 0.1) {
   AxisEffect effect;
@@ -71,7 +73,7 @@ Slip pushTheStickAway(double secondsToFullPush, double fullPush = 2, double iner
 TEST_CASE("calibration finds travel, centre and electrical angle for each wiring and encoder direction") {
   for (const double encoderDirection : {1.0, -1.0}) {
     for (const double wiringDirection : {1.0, -1.0}) {
-      for (const double start : {0.3, -1.15, 1.15}) {
+      for (const double start : {0.3, -2.3, 2.3}) {
         CAPTURE(encoderDirection);
         CAPTURE(wiringDirection);
         CAPTURE(start);
@@ -83,9 +85,9 @@ TEST_CASE("calibration finds travel, centre and electrical angle for each wiring
         REQUIRE(machine.calibrate());
 
         const AxisCalibration calibration = machine.control.calibrations()[0];
-        CHECK(toDegrees(calibration.halfTravel) == doctest::Approx(68.75).epsilon(0.02));
+        CHECK(toDegrees(calibration.halfTravel) == doctest::Approx(kHalfTravelDegrees).epsilon(0.02));
         CHECK(std::abs(machine.positionOf(0)) < 0.05);
-        for (double angle = -1.1; angle <= 1.1; angle += 0.1) {
+        for (double angle = -1.9; angle <= 1.9; angle += 0.1) {
           CHECK(std::abs(electricalErrorDegrees(calibration, machine.axes[0], angle)) < 15);
         }
       }
@@ -103,7 +105,7 @@ TEST_CASE("calibration corrects a large encoder error with its peak at an end st
     machine.axes[0].encoderErrorCyclesPerTurn = 3.6;
     REQUIRE(machine.calibrate());
     const AxisCalibration calibration = machine.control.calibrations()[0];
-    for (double angle = -1.0; angle <= 1.0; angle += 0.1) {
+    for (double angle = -1.9; angle <= 1.9; angle += 0.1) {
       CHECK(std::abs(electricalErrorDegrees(calibration, machine.axes[0], angle)) < 15);
     }
   }
@@ -115,7 +117,7 @@ TEST_CASE("both axes get their full travel when the stick does not start at the 
   machine.axes[1].angle = -0.7;
   REQUIRE(machine.calibrate());
   for (const AxisCalibration& calibration : machine.control.calibrations()) {
-    CHECK(toDegrees(calibration.halfTravel) == doctest::Approx(68.75).epsilon(0.03));
+    CHECK(toDegrees(calibration.halfTravel) == doctest::Approx(kHalfTravelDegrees).epsilon(0.03));
   }
 }
 
@@ -246,7 +248,7 @@ TEST_CASE("the stick yields slowly when a slow push is stronger than the motor")
 }
 
 TEST_CASE("a released stick with a stiff spring stays slow and does not go to the other end stop") {
-  constexpr double kRadiansPerFullScale = 55 * M_PI / 180;
+  constexpr double kRadiansPerFullScale = kFullScaleDegrees * M_PI / 180;
   constexpr double kFastestDegreesPerSecondAtStick = 450;
   Settings settings;
   settings.set(SettingId::TorqueLimitMillivolts, 3000);
@@ -362,7 +364,7 @@ TEST_CASE("without calibration the motors stay off and the joystick works") {
   machine.axes[0].speed = 0;
   machine.disturb = [](TickInput&) {};
   machine.run(0.5);
-  CHECK(machine.positionOf(0) == doctest::Approx(0.5 / (55 * M_PI / 180)).epsilon(0.05));
+  CHECK(machine.positionOf(0) == doctest::Approx(0.5 / (kFullScaleDegrees * M_PI / 180)).epsilon(0.05));
 }
 
 TEST_CASE("a bad encoder on an axis without a motor does not stop the other axis") {
@@ -381,7 +383,7 @@ TEST_CASE("a fast move of the stick does not stop the motors") {
     fastest = std::max(fastest, std::abs(machine.velocityOf(0)));
     REQUIRE(machine.last.driversEnabled);
   }
-  CHECK(fastest * 55 > 2000);
+  CHECK(fastest * kFullScaleDegrees > 2000);
 }
 
 TEST_CASE("the measured speed does not overflow") {

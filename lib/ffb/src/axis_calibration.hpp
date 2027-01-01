@@ -13,8 +13,8 @@ struct AxisCalibration {
   static constexpr int kBinBits = 6;
   static constexpr int kBins = 1 << kBinBits;
   static constexpr uint32_t kBinWidth = 1u << (32 - kBinBits);
-  static constexpr int32_t kMinHalfTravel = fromDegrees(30);
-  static constexpr int32_t kMaxHalfTravel = fromDegrees(110);
+  static constexpr int32_t kMinHalfTravel = fromDegrees(60);
+  static constexpr int32_t kMaxHalfTravel = fromDegrees(168);
 
   Angle centre = 0;
   int32_t halfTravel = 0;
