@@ -1,14 +1,16 @@
 #include "axis_effect.hpp"
 
+#include <algorithm>
+
 #include "hot.hpp"
 
 namespace ffb {
 namespace {
 
 constexpr Q16 kFrictionSlope = toQ16(10);
+constexpr Q16 kMaxFrictionDamping = toQ16(0.15);
 constexpr Q16 kMaxPositionError = toQ16(2);
 constexpr Q16 kMaxVelocity = toQ16(30);
-constexpr Q16 kMaxFrictionVelocity = kOne / 10;
 constexpr Q16 kSoftStopWidth = kOne / 20;
 constexpr Q16 kSoftStopStiffness = 20 * kOne;
 
@@ -39,7 +41,8 @@ FFB_HOT Q16 EffectModel::torque(Q16 position, Q16 velocity) {
 
   int32_t total = multiply(error, stiffness_.value());
   total -= multiply(speed, damping_.value());
-  total -= multiply(multiply(clampMagnitude(speed, kMaxFrictionVelocity), kFrictionSlope), friction_.value());
+  const Q16 frictionDamping = std::min(multiply(friction_.value(), kFrictionSlope), kMaxFrictionDamping);
+  total -= clampMagnitude(multiply(speed, frictionDamping), friction_.value());
   total += constantTorque_.value();
   total += multiply(sineQ15(shakePhase_) * 2, shakeAmplitude_.value());
   return clampMagnitude(clampMagnitude(total, kOne) + softStopTorque(position), kOne);

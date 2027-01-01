@@ -315,6 +315,17 @@ TEST_CASE("a free stick does not oscillate with high damping") {
   CHECK((highest - lowest) * 180 / M_PI < 1);
 }
 
+TEST_CASE("the friction effect resists a motion and does not act as high damping") {
+  AxisEffect effect;
+  effect.friction = toQ16(0.03);
+  EffectModel model;
+  for (int i = 0; i < 2 * kLoopHz; ++i) {
+    model.blendToward(effect, EffectBlend::Quick);
+  }
+  CHECK(model.torque(0, kOne) == doctest::Approx(toQ16(-0.03)).epsilon(0.02));
+  CHECK(model.torque(0, toQ16(0.1)) >= toQ16(-0.016));
+}
+
 TEST_CASE("the host centre moves the stick and the force changes smoothly") {
   SimulatedMachine machine({true, false});
   REQUIRE(machine.calibrateAndStart());
