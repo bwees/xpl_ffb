@@ -56,14 +56,34 @@ func TestShake(t *testing.T) {
 		want uint16
 	}{
 		"below the stall warning": {Data{AngleOfAttack: 9, StallWarningDegrees: 10}, 0},
-		"half stalled":            {Data{AngleOfAttack: 12, StallWarningDegrees: 10}, 1000},
-		"fully stalled":           {Data{AngleOfAttack: 30, StallWarningDegrees: 10}, 2000},
 		"paused in a stall":       {Data{AngleOfAttack: 30, StallWarningDegrees: 10, Paused: true}, 0},
 		"parked":                  {Data{OnGround: true, AngleOfAttack: 30}, 0},
 		"take-off roll":           {Data{OnGround: true, GroundSpeed: 50}, 1000},
 	} {
 		if got := tuning.Effects(test.data)[protocol.Pitch].ShakeAmplitude; got != test.want {
 			t.Errorf("%s: shake %d, want %d", name, got, test.want)
+		}
+	}
+}
+
+func TestStallShakeIsUnevenAndOnlyOnPitch(t *testing.T) {
+	const samples = 10000
+	tuning := Tuning{CruiseKnots: 100, StallShake: 20}
+	for angleOfAttack, want := range map[float64]float64{12: 1000, 30: 2000} {
+		sum, rhythms := 0.0, map[uint16]bool{}
+		for range samples {
+			effects := tuning.Effects(Data{AngleOfAttack: angleOfAttack, StallWarningDegrees: 10})
+			sum += float64(effects[protocol.Pitch].ShakeAmplitude)
+			rhythms[effects[protocol.Pitch].ShakeDecihertz] = true
+			if got := effects[protocol.Roll].ShakeAmplitude; got != 0 {
+				t.Fatalf("roll shake %d, want 0", got)
+			}
+		}
+		if mean := sum / samples; math.Abs(mean-want) > want/20 {
+			t.Errorf("mean shake at %g°: %g, want %g", angleOfAttack, mean, want)
+		}
+		if len(rhythms) < 100 {
+			t.Errorf("only %d different frequencies at %g°", len(rhythms), angleOfAttack)
 		}
 	}
 }
