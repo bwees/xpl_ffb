@@ -27,10 +27,10 @@ type Tuning struct {
 func DefaultTuning() Tuning {
 	return Tuning{
 		CruiseKnots:  140,
-		Pitch:        AxisTuning{SpringParked: 20, SpringCruise: 120, Damping: 10, Friction: 3, Trim: 30},
-		Roll:         AxisTuning{SpringParked: 15, SpringCruise: 80, Damping: 8, Friction: 3, Trim: 20},
-		StallShake:   20,
-		GroundRumble: 5,
+		Pitch:        AxisTuning{SpringCruise: 190, CentreForce: 4, Trim: 37},
+		Roll:         AxisTuning{SpringCruise: 140, CentreForce: 7, Trim: 40},
+		StallShake:   3,
+		GroundRumble: 3,
 	}
 }
 
