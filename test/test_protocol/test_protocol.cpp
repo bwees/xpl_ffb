@@ -202,6 +202,7 @@ TEST_CASE("a disconnected or faulty encoder does not give an angle") {
   CHECK_FALSE(as5048a::dataFrom(0x1234));
   CHECK_FALSE(as5048a::dataFrom(0xFFFF));
   CHECK(as5048a::isHealthy(0x0180));
+  CHECK(as5048a::isHealthy(0x0400));
   CHECK_FALSE(as5048a::isHealthy(0x0000));
   CHECK_FALSE(as5048a::isHealthy(0x0980));
   CHECK_FALSE(as5048a::isHealthy(0x0380));
