@@ -111,6 +111,17 @@ TEST_CASE("calibration corrects a large encoder error with its peak at an end st
   }
 }
 
+TEST_CASE("calibration accepts a flexible end stop that makes the rotor slip back") {
+  SimulatedMachine machine({true, false});
+  machine.axes[0].stopStiffness = 5;
+  REQUIRE(machine.calibrate());
+  const AxisCalibration calibration = machine.control.calibrations()[0];
+  CHECK(toDegrees(calibration.halfTravel) == doctest::Approx(kHalfTravelDegrees).epsilon(0.08));
+  for (double angle = -1.9; angle <= 1.9; angle += 0.1) {
+    CHECK(std::abs(electricalErrorDegrees(calibration, machine.axes[0], angle)) < 15);
+  }
+}
+
 TEST_CASE("both axes get their full travel when the stick does not start at the centre") {
   SimulatedMachine machine;
   machine.axes[0].angle = 0.5;

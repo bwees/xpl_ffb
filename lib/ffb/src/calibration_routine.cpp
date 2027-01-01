@@ -1,5 +1,6 @@
 #include "calibration_routine.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 
 #include "hot.hpp"
@@ -24,6 +25,8 @@ Angle binCentre(int bin) { return (static_cast<uint32_t>(bin) << (32 - AxisCalib
 FFB_HOT VoltageVector CalibrationRoutine::tick(Angle encoder) {
   travelled_ += difference(encoder, lastEncoder_);
   lastEncoder_ = encoder;
+  lowest_ = std::min(lowest_, travelled_);
+  highest_ = std::max(highest_, travelled_);
 
   if (phase_ == Phase::Evaluate) {
     evaluate();
@@ -47,6 +50,8 @@ void CalibrationRoutine::enter(Phase phase) {
   phase_ = phase;
   windowProgress_ = 0;
   windowStart_ = travelled_;
+  lowest_ = travelled_;
+  highest_ = travelled_;
 }
 
 void CalibrationRoutine::reverse() {
@@ -77,15 +82,12 @@ CalibrationRoutine::Motion CalibrationRoutine::assessWindow() {
   if (motorDirection_ == 0) {
     motorDirection_ = direction;
   }
-  return direction == motorDirection_ ? Motion::Moving : Motion::Inconsistent;
+  // An end stop bends before it holds the rotor. Then the rotor slips back by one electrical turn.
+  return direction == motorDirection_ ? Motion::Moving : Motion::Blocked;
 }
 
 void CalibrationRoutine::onWindowEnd() {
   const Motion motion = assessWindow();
-  if (motion == Motion::Inconsistent) {
-    fail(CalibrationStatus::InconsistentMotion);
-    return;
-  }
   if (motion == Motion::Moving) {
     const int64_t legStart = phase_ == Phase::SeekStop ? 0 : phase_ == Phase::SweepBack ? secondStop_ : firstStop_;
     if (std::llabs(travelled_ - legStart) > kMaxTravel) {
@@ -99,12 +101,12 @@ void CalibrationRoutine::onWindowEnd() {
       onSeekBlocked();
       break;
     case Phase::SweepOut:
-      secondStop_ = travelled_;
+      secondStop_ = furthestTravel();
       reverse();
       enter(Phase::SweepBack);
       break;
     case Phase::SweepBack:
-      if (std::llabs(travelled_ - firstStop_) > kStopRepeatability || !measureTravel()) {
+      if (std::llabs(furthestTravel() - firstStop_) > kStopRepeatability || !measureTravel()) {
         fail(CalibrationStatus::InconsistentMotion);
         break;
       }
@@ -118,7 +120,7 @@ void CalibrationRoutine::onWindowEnd() {
 
 void CalibrationRoutine::onSeekBlocked() {
   if (motorDirection_ != 0) {
-    firstStop_ = travelled_;
+    firstStop_ = furthestTravel();
     reverse();
     enter(Phase::SweepOut);
   } else if (!searchedOtherWay_) {

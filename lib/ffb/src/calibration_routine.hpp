@@ -31,7 +31,7 @@ class CalibrationRoutine {
 
  private:
   enum class Phase : uint8_t { SeekStop, SweepOut, SweepBack, Evaluate, ReturnToCentre };
-  enum class Motion : uint8_t { Moving, Blocked, Inconsistent };
+  enum class Motion : uint8_t { Moving, Blocked };
 
   struct Pass {
     std::array<int64_t, AxisCalibration::kBins> sum{};
@@ -44,6 +44,7 @@ class CalibrationRoutine {
   void onWindowEnd();
   void onSeekBlocked();
   Motion assessWindow();
+  int64_t furthestTravel() const { return motorDirection_ * sweepDirection_ > 0 ? highest_ : lowest_; }
   void record(Pass& pass, Angle encoder);
   bool measureTravel();
   void evaluate();
@@ -56,6 +57,8 @@ class CalibrationRoutine {
   Angle lastEncoder_;
   Angle vector_;
   int64_t travelled_ = 0;
+  int64_t lowest_ = 0;
+  int64_t highest_ = 0;
   Phase phase_ = Phase::SeekStop;
   CalibrationStatus status_ = CalibrationStatus::Running;
 

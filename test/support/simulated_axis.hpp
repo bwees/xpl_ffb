@@ -19,6 +19,7 @@ struct SimulatedAxis {
   double encoderErrorDegrees = 0.8;
   double encoderErrorCyclesPerTurn = 1;
   double halfTravel = ffb::kNominalStickHalfTravelDegrees * ffb::kBeltRatio * M_PI / 180;
+  double stopStiffness = 60;
   double inertia = 1.0e-3;
   double friction = 0.04;
   double detent = 0.04;
@@ -69,7 +70,7 @@ struct SimulatedAxis {
       torque -= friction * std::tanh(speed / 0.02);
       torque += load * std::sin(angle / ffb::kBeltRatio) + externalTorque;
       if (std::abs(angle) > halfTravel) {
-        torque -= 60 * (angle - std::copysign(halfTravel, angle)) + 0.2 * speed;
+        torque -= stopStiffness * (angle - std::copysign(halfTravel, angle)) + 0.2 * speed;
       }
       speed += dt * torque / inertia;
       angle += dt * speed;
