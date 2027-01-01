@@ -17,6 +17,9 @@ void sample(uint16_t& scan, uint8_t channel, uint8_t pin) {
 }  // namespace
 
 void ButtonScanner::begin() {
+  gpio_init(pins::kMuxSupply);
+  gpio_put(pins::kMuxSupply, true);
+  gpio_set_dir(pins::kMuxSupply, GPIO_OUT);
   for (const uint8_t pin : pins::kMuxSelect) {
     gpio_init(pin);
     gpio_set_dir(pin, GPIO_OUT);

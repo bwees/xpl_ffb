@@ -13,10 +13,8 @@ namespace {
 constexpr uint32_t kTimeBaseSlice = (pins::kMotors[0]->a.positive >> 1u) & 7u;
 
 FFB_HOT void setDrivers(bool enabled) {
-  for (const auto& motor : pins::kMotors) {
-    if (motor) {
-      gpio_put(motor->enable, enabled);
-    }
+  for (const uint8_t pin : pins::kDriverEnable) {
+    gpio_put(pin, enabled);
   }
 }
 
@@ -29,12 +27,16 @@ FFB_HOT void setCoil(const pins::Coil& coil, int32_t millivolts, int32_t period)
 }  // namespace
 
 void MotorOutputs::disableDrivers() {
-  for (const auto& motor : pins::kMotors) {
-    if (motor) {
-      gpio_init(motor->enable);
-      gpio_put(motor->enable, false);
-      gpio_set_dir(motor->enable, GPIO_OUT);
-    }
+  for (const uint8_t pin : pins::kDriverEnable) {
+    gpio_init(pin);
+    gpio_put(pin, false);
+    gpio_set_dir(pin, GPIO_OUT);
+  }
+  for (const uint8_t pin : pins::kDriverSupply) {
+    gpio_init(pin);
+    gpio_set_drive_strength(pin, GPIO_DRIVE_STRENGTH_12MA);
+    gpio_put(pin, true);
+    gpio_set_dir(pin, GPIO_OUT);
   }
 }
 

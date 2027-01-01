@@ -18,7 +18,7 @@ FFB_HOT uint16_t transfer(size_t axis, uint16_t command) {
   uint16_t response = 0;
   gpio_put(pins::kEncoderSelect[axis], false);
   busy_wait_at_least_cycles(kSelectDelayCycles);
-  spi_write16_read16_blocking(spi0, &command, &response, 1);
+  spi_write16_read16_blocking(spi1, &command, &response, 1);
   gpio_put(pins::kEncoderSelect[axis], true);
   busy_wait_at_least_cycles(kSelectDelayCycles);
   return response;
@@ -32,8 +32,8 @@ void EncoderBus::begin() {
     gpio_put(pin, true);
     gpio_set_dir(pin, GPIO_OUT);
   }
-  spi_init(spi0, kClockHz);
-  spi_set_format(spi0, 16, SPI_CPOL_0, SPI_CPHA_1, SPI_MSB_FIRST);
+  spi_init(spi1, kClockHz);
+  spi_set_format(spi1, 16, SPI_CPOL_0, SPI_CPHA_1, SPI_MSB_FIRST);
   gpio_set_function(pins::kSpiMiso, GPIO_FUNC_SPI);
   gpio_set_function(pins::kSpiClock, GPIO_FUNC_SPI);
   gpio_set_function(pins::kSpiMosi, GPIO_FUNC_SPI);
