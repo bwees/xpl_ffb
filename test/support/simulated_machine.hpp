@@ -14,6 +14,7 @@ struct SimulatedMachine {
   ffb::TickOutput last;
   double highestCurrent = 0;
   bool armsTouch = true;
+  bool hostConnected = true;
 
   explicit SimulatedMachine(ffb::MotorPresence presence = {true, true}, ffb::Settings settings = {},
                             ffb::CalibrationSet calibrations = {}, const ffb::RippleCorrections& rippleCorrections = {})
@@ -49,6 +50,9 @@ struct SimulatedMachine {
       input.encoders[i] = axes[i].sample();
     }
     disturb(input);
+    if (hostConnected) {
+      control.handle(ffb::HostAlive{});
+    }
     last = control.tick(input);
     for (size_t i = 0; i < axes.size(); ++i) {
       axes[i].step(last.coils[i], last.driversEnabled && motors[i]);
@@ -64,9 +68,6 @@ struct SimulatedMachine {
 
   bool runUntil(ffb::State state, double maximumSeconds) {
     for (int i = 0; i < maximumSeconds * ffb::kLoopHz; ++i) {
-      if (i % 1000 == 0) {
-        control.handle(ffb::HostAlive{});
-      }
       tick();
       if (control.telemetry().state == state) {
         return true;

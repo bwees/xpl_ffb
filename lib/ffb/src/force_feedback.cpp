@@ -11,6 +11,7 @@ constexpr int32_t kStartDelay = ticksFromMilliseconds(200);
 constexpr int32_t kTorqueRamp = ticksFromMilliseconds(2000);
 constexpr int32_t kMotorCheckRetry = ticksFromMilliseconds(2000);
 constexpr int32_t kEffectTimeout = ticksFromMilliseconds(500);
+constexpr int32_t kHostTimeout = ticksFromMilliseconds(3000);
 constexpr int32_t kCalibrationHostTimeout = ticksFromMilliseconds(1000);
 constexpr int32_t kCalibrationRamp = ticksFromMilliseconds(500);
 constexpr int32_t kCalibrationAlign = ticksFromMilliseconds(250);
@@ -175,7 +176,12 @@ FFB_HOT TickOutput ForceFeedback::tick(const TickInput& input) {
   ticksSinceEffects_ = std::min(ticksSinceEffects_ + 1, kLongAgo);
   ticksInState_ = std::min(ticksInState_ + 1, kLongAgo);
 
-  if (startPending_ && ticksInState_ < kStartDelay) {
+  const bool hostConnected = hostIsRecent(kHostTimeout);
+  if (!hostConnected && isEnergised(state_) && state_ != State::Calibrating) {
+    stop(State::MotorsOff, Fault::None);
+    startPending_ = true;
+  }
+  if (startPending_ && (!hostConnected || ticksInState_ < kStartDelay)) {
     return {};
   }
   if (const Fault fault = findFault(input); fault != Fault::None && state_ != State::Fault) {

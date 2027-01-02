@@ -378,7 +378,41 @@ TEST_CASE("the host cannot exceed the torque limit") {
   CHECK(machine.highestCurrent < limitAmperes * 1.6);
 }
 
-TEST_CASE("without host data the default spring returns slowly") {
+TEST_CASE("the motors are on only while a host is connected") {
+  SimulatedMachine calibrated({true, false});
+  REQUIRE(calibrated.calibrate());
+  SimulatedMachine machine({true, false}, {}, calibrated.control.calibrations());
+  machine.axes = calibrated.axes;
+  machine.hostConnected = false;
+  const auto staysOff = [&] {
+    for (int i = 0; i < 3 * kLoopHz; ++i) {
+      machine.tick();
+      REQUIRE_FALSE(machine.last.driversEnabled);
+    }
+  };
+  staysOff();
+  machine.hostConnected = true;
+  CHECK(machine.runUntil(State::Active, 3));
+  machine.hostConnected = false;
+  machine.run(3.1);
+  staysOff();
+  machine.hostConnected = true;
+  CHECK(machine.runUntil(State::Active, 3));
+}
+
+TEST_CASE("the motors stay off after a stop command when a host connects again") {
+  SimulatedMachine machine({true, false});
+  REQUIRE(machine.calibrateAndStart());
+  machine.control.handle(MotorsOff{});
+  machine.hostConnected = false;
+  machine.run(4);
+  machine.hostConnected = true;
+  machine.run(1);
+  CHECK(machine.control.telemetry().state == State::MotorsOff);
+  CHECK_FALSE(machine.last.driversEnabled);
+}
+
+TEST_CASE("without host effects the default spring returns slowly") {
   SimulatedMachine machine({true, false});
   REQUIRE(machine.calibrateAndStart());
   for (int i = 0; i < 60; ++i) {
@@ -564,6 +598,7 @@ TEST_CASE("calibration stops with a reason when it cannot finish") {
     CHECK(machine.control.telemetry().fault == Fault::CalibrationNoEndStop);
   }
   SUBCASE("host stops") {
+    machine.hostConnected = false;
     machine.run(1.1);
     CHECK(machine.control.telemetry().fault == Fault::CalibrationHostLost);
   }

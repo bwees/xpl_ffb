@@ -17,6 +17,10 @@ The control interface is a HID interface with usage page `0xFF00` and usage `0x0
 
 The payload starts at byte 4.
 
+## Connection
+
+The motors are on only while a host is connected. Send any frame at least once each second, for example GetInfo. If the stick gets no frame for 3 s, it stops the motors. The next frame starts them again, but not after a Stop command or a fault.
+
 ## Units
 
 | Quantity | Value 10000 is |

@@ -79,9 +79,10 @@ The [profiles](profiles) folder has a tuning file for each aircraft. To use one,
 
 ## Operation
 
-- **Start:** the firmware examines the encoders, the saved calibration and the position. Then it moves each motor about 1 degree. This move proves the supply, the wiring and the electrical angle. Then the torque increases for 2 seconds.
+- **Start:** the motors start when a host program connects. The firmware examines the encoders, the saved calibration and the position. Then it moves each motor about 1 degree. This move proves the supply, the wiring and the electrical angle. Then the torque increases for 2 seconds.
 - **No motor supply:** the firmware does the motor check again each 2 seconds.
-- **No host:** the stick changes slowly to the default spring.
+- **No host program:** the motors are off, also when the computer is off and its USB ports have power. They stop 3 seconds after the last message of the host.
+- **No effects from the host:** the stick changes slowly to the default spring.
 - **Fault:** the motors stop, and the joystick continues to operate. `ffbctl state` shows the reason. `ffbctl on` starts the motors again.
 
 ## Structure
