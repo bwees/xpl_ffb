@@ -58,6 +58,8 @@ The plugin operates in X-Plane 11 and 12. It changes the flight data into forces
 
 Each change on the page operates immediately. The plugin saves it in `Output/preferences/xpl_ffb.json`.
 
+The [profiles](profiles) folder has a tuning file for each aircraft. To use one, push **Import profile** on the page and select the file.
+
 - The plugin controls an axis only if the axis has a motor and a calibration. X-Plane controls the other axes.
 - The plugin and the page share the stick. Do not use the WebHID page or `ffbctl` while X-Plane operates.
 - **The page has no password. Each person on the network can move the stick.** Use only a private network.

@@ -1,0 +1,22 @@
+{
+  "cruiseKnots": 140,
+  "pitch": {
+    "springParked": 0,
+    "springCruise": 240,
+    "centreForce": 4,
+    "damping": 0,
+    "friction": 0,
+    "trim": 37
+  },
+  "roll": {
+    "springParked": 0,
+    "springCruise": 190,
+    "centreForce": 7,
+    "damping": 0,
+    "friction": 0,
+    "trim": 40
+  },
+  "forcePerG": 0,
+  "stallShake": 3,
+  "groundRumble": 3
+}

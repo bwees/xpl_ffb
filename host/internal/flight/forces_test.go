@@ -1,7 +1,11 @@
 package flight
 
 import (
+	"encoding/json"
+	"errors"
 	"math"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/bwees/xpl_ffb/host/internal/protocol"
@@ -94,5 +98,25 @@ func TestDefaultTuningIsValid(t *testing.T) {
 	}
 	if err := (Tuning{CruiseKnots: math.NaN()}).Validate(); err == nil {
 		t.Error("a tuning with no number for the cruise speed is valid")
+	}
+}
+
+func TestProfilesAreValid(t *testing.T) {
+	files, err := filepath.Glob("../../../profiles/*.json")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("found %d profiles: %v", len(files), err)
+	}
+	for _, file := range files {
+		content, err := os.Open(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer content.Close()
+		var tuning Tuning
+		decoder := json.NewDecoder(content)
+		decoder.DisallowUnknownFields()
+		if err := errors.Join(decoder.Decode(&tuning), tuning.Validate()); err != nil {
+			t.Errorf("%s: %v", file, err)
+		}
 	}
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { AircraftTuning, Flight } from '$lib/flight.svelte';
+	import ImportProfileButton from './import-profile-button.svelte';
 	import SliderRow from './slider-row.svelte';
 	import { Badge } from './ui/badge';
 	import * as Card from './ui/card';
@@ -32,8 +33,9 @@
 <Card.Root size="sm">
 	<Card.Header>
 		<Card.Title>Flight</Card.Title>
-		<Card.Action>
+		<Card.Action class="flex items-center gap-2">
 			<Badge variant="outline">{live ? 'Live' : 'No data'}</Badge>
+			<ImportProfileButton {flight} />
 		</Card.Action>
 	</Card.Header>
 	<Card.Content class="space-y-2.5">

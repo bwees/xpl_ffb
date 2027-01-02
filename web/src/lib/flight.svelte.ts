@@ -45,6 +45,10 @@ async function request(path: string, init?: RequestInit): Promise<unknown> {
 	return response.json();
 }
 
+function putTuning(tuning: Tuning) {
+	return request(TUNING_PATH, { method: 'PUT', body: JSON.stringify(tuning) });
+}
+
 export class Flight {
 	tuning = $state<Tuning>();
 	data = $state.raw<FlightData>();
@@ -76,6 +80,17 @@ export class Flight {
 		}
 	}
 
+	importProfile(file: File) {
+		return reportErrors(async () => {
+			const profile = tuningSchema.safeParse(JSON.parse(await file.text()));
+			if (!profile.success) {
+				throw new Error(z.prettifyError(profile.error));
+			}
+			await putTuning(profile.data);
+			this.tuning = profile.data;
+		});
+	}
+
 	async #poll() {
 		try {
 			this.data = flightDataSchema.parse(await request(FLIGHT_PATH));
@@ -95,7 +110,7 @@ export class Flight {
 		await reportErrors(async () => {
 			while (this.#isChanged && this.tuning) {
 				this.#isChanged = false;
-				await request(TUNING_PATH, { method: 'PUT', body: JSON.stringify(this.tuning) });
+				await putTuning(this.tuning);
 			}
 		});
 		this.#isSaving = false;
